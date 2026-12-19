@@ -5,6 +5,9 @@
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ESC[c]);
 
+// Colors come from the workflow file too: only #rrggbb, what the picker writes, is drawn.
+export const safeColor = (c, fallback) => (/^#[\da-f]{6}$/i.test(c) ? c : fallback);
+
 // Bare URLs end before whitespace, an escaped quote/bracket, or trailing punctuation.
 const URL_RE = /https?:\/\/[^\s]+?(?=[.,;:!?)]*(?:\s|$|&lt;|&gt;|&quot;|&#39;))/gi;
 
@@ -16,7 +19,7 @@ function inline(s) {
   s = esc(s).replace(/`([^`]+)`/g, (_, c) => stash(`<code>${c}</code>`));
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s]+)/gi, (m, label, href, bare) => {
     if (bare) return bare.replace(URL_RE, (u) => stash(`${a(u)}${u}</a>`));
-    if (href.startsWith("set:")) return `<button class="nkd-note-set" data-set="${href.slice(4)}">${label}</button>`;
+    if (href.startsWith("set:")) return `${stash(`<button class="nkd-note-set" data-set="${href.slice(4)}">`)}${label}</button>`;
     if (/^https?:\/\//i.test(href)) return `${stash(a(href))}${label}</a>`;
     return label;
   });
@@ -29,7 +32,8 @@ function inline(s) {
 }
 
 export function renderMarkdown(src) {
-  const lines = String(src ?? "").replace(/\r\n?/g, "\n").split("\n");
+  // NUL marks stashed HTML in inline(), so the text itself must not carry any.
+  const lines = String(src ?? "").replace(/\u0000/g, "").replace(/\r\n?/g, "\n").split("\n");
   const out = [];
   let para = [];
   let list = null;

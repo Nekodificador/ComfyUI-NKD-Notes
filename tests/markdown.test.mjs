@@ -1,6 +1,6 @@
 // node tests/markdown.test.mjs
 import assert from "node:assert/strict";
-import { renderMarkdown, plainTitle } from "../js/lib/markdown.js";
+import { renderMarkdown, plainTitle, safeColor } from "../js/lib/markdown.js";
 
 const md = (s) => renderMarkdown(s);
 
@@ -15,6 +15,16 @@ assert.equal(md("---"), "<hr>");
 assert.equal(md("<img src=x onerror=alert(1)>"), "<p>&lt;img src=x onerror=alert(1)&gt;</p>");
 assert.equal(md("[x](javascript:alert)"), "<p>x</p>");
 assert.equal(md('[x](https://a.com/"onmouseover=1)'), '<p><a href="https://a.com/&quot;onmouseover=1" target="_blank" rel="noopener noreferrer">x</a></p>');
+
+// Text cannot fake the internal placeholders and break out of an attribute.
+assert.equal(md("[a](https://x.com) [b](set:\u00000\u0000)"),
+  '<p><a href="https://x.com" target="_blank" rel="noopener noreferrer">a</a> <button class="nkd-note-set" data-set="0">b</button></p>');
+assert.ok(!/<[^>]*<(a|code|button)\b/.test(md("`x` [a](https://x.com/`y`) [b](set:`z`) [c](set:\u00001\u0000)")));
+
+// Only plain hex colors reach the page.
+assert.equal(safeColor("#4ab4FF", "#ffffff"), "#4ab4FF");
+for (const bad of [undefined, null, 5, {}, "red", "#fff", "#4ab4ff\n", '#ffffff"/><img src=x onerror=alert(1)>', ['#ffffff"']])
+  assert.equal(safeColor(bad, "#ffffff"), "#ffffff");
 
 // Bare URLs link up, and emphasis never touches a URL.
 const A = (u, l = u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${l}</a>`;

@@ -3,7 +3,7 @@
 // so nothing here needs saving.
 
 import { app } from "../../../scripts/app.js";
-import { renderMarkdown, plainTitle } from "./markdown.js";
+import { renderMarkdown, plainTitle, safeColor } from "./markdown.js";
 import {
   arrowBetween, arrowThrough, clientRectToGraph, contains, graphRectToClient,
   pad, resolveTarget, targetRect,
@@ -266,7 +266,7 @@ function drawArrow(gc, n, local, out) {
   const to = resolveTarget(n.graph, p.to);
   const handle = local(bodyRect(gc, n));
   const h = [handle.x + handle.w / 2, handle.y + handle.h / 2];
-  const color = p.color || "#ffffff";
+  const color = safeColor(p.color, "#ffffff");
   if (to) {
     const from = resolveTarget(n.graph, p.from);
     const d = arrowThrough(from && local(targetRect(gc, from)), h, local(targetRect(gc, to)), s);
@@ -290,11 +290,11 @@ function drawVueBodies(gc, graph, local, out) {
     const r = local(bodyRect(gc, n));
     const p = n.properties;
     if (n.type === ZONE) {
-      const color = p.color || "#4ab4ff";
+      const color = safeColor(p.color, "#4ab4ff");
       out.push(`<g class="body"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${10 * s}" fill="${color}12" stroke="${color}cc" stroke-width="${2 * s}" stroke-dasharray="${8 * s} ${5 * s}"/>` +
         (p.label ? `<text x="${r.x + 14 * s}" y="${r.y + 17 * s}" fill="${color}" style="font-size:${14 * s}px;text-anchor:start">${escHtml(p.label)}</text>` : "") + "</g>");
     } else if (n.type === ARROW) {
-      out.push(`<g class="body"><circle cx="${r.x + r.w / 2}" cy="${r.y + r.h / 2}" r="${5 * s}" fill="${p.color || "#ffffff"}" stroke="rgba(0,0,0,.6)" stroke-width="${2 * s}"/></g>`);
+      out.push(`<g class="body"><circle cx="${r.x + r.w / 2}" cy="${r.y + r.h / 2}" r="${5 * s}" fill="${safeColor(p.color, "#ffffff")}" stroke="rgba(0,0,0,.6)" stroke-width="${2 * s}"/></g>`);
     } else {
       const st = STYLES[p.style] ?? STYLES.info;
       const step = Number(p.step) > 0;
@@ -545,7 +545,7 @@ function renderToc(graph) {
   const html =
     section("Tour", c.steps, (n, i) => `<b class="grip" title="Drag to reorder">⠿</b><i>${i + 1}</i><span>${escHtml(hintTitle(n))}</span><button class="tg on" data-act="toggle" title="Remove from the tour"></button>`) +
     section("Notes", c.notes, (n) => `${glyph(n)}<span>${escHtml(hintTitle(n))}</span><button class="tg" data-act="toggle" title="Add to the tour"></button>`) +
-    section("Zones", c.zones, (n) => `<i style="color:${n.properties.color}">▢</i><span>${escHtml(n.properties.label || "Zone")}</span>`) +
+    section("Zones", c.zones, (n) => `<i style="color:${safeColor(n.properties.color, "#4ab4ff")}">▢</i><span>${escHtml(n.properties.label || "Zone")}</span>`) +
     section("Groups", c.groups, (g) => `<i>▦</i><span>${escHtml(g.title)}</span>`);
 
   if (!tocEl) {
