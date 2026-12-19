@@ -9,6 +9,7 @@ import {
 import { openEditor } from "./lib/editor.js";
 import { plainTitle } from "./lib/markdown.js";
 import { targetLabel } from "./lib/geometry.js";
+import { followCopies, packTargets } from "./lib/copies.js";
 
 const CATEGORY = "😺NKD Notes";
 
@@ -40,9 +41,23 @@ function setupNoteNode(node, defaults, size) {
   node.serialize_widgets = false;
 }
 
+// Every way to copy (paste, duplicate, clone, alt-drag) clones the node first, and
+// calls onAfterGraphConfigured with the new items selected.
+class LinkedNote extends window.LiteGraph.LGraphNode {
+  clone() {
+    const copy = super.clone();
+    if (copy) packTargets(this, copy);
+    return copy;
+  }
+
+  onAfterGraphConfigured() {
+    followCopies(this, app.canvas?.selectedItems ?? []);
+  }
+}
+
 // ── Hint ─────────────────────────────────────────────────────────────────────
 
-class HintNode extends window.LiteGraph.LGraphNode {
+class HintNode extends LinkedNote {
   constructor(title) {
     super(title);
     setupNoteNode(this, { text: "", targets: [], style: "info", step: 0, pinned: false, width: 300, min: "", max: "" }, [28, 28]);
@@ -92,7 +107,7 @@ HintNode.prototype.getExtraMenuOptions = editMenu("Edit hint…");
 
 // ── Arrow ────────────────────────────────────────────────────────────────────
 
-class ArrowNode extends window.LiteGraph.LGraphNode {
+class ArrowNode extends LinkedNote {
   constructor(title) {
     super(title);
     setupNoteNode(this, { from: null, to: null, label: "", color: "#ffffff" }, [16, 16]);
@@ -257,30 +272,6 @@ function offerOnLoad() {
   offerTour(`${guide.title}: a ${steps.length}-step tour comes with this workflow.`, () => { seen(); startTour(graph); }, seen);
 }
 
-// ── paste ────────────────────────────────────────────────────────────────────
-
-// A note pasted together with the node it points at follows the copy.
-function remapPastedTargets() {
-  const proto = window.LiteGraph.LGraphCanvas.prototype;
-  const orig = proto._deserializeItems;
-  if (!orig || proto.__nkdNotesPaste) return;
-  proto.__nkdNotesPaste = true;
-  proto._deserializeItems = function () {
-    const res = orig.apply(this, arguments);
-    if (!res?.nodes) return res;
-    const ids = new Map([...res.nodes].map(([old, n]) => [String(old), n.id]));
-    const fix = (t) => (t?.node != null && ids.has(String(t.node)) ? { ...t, node: ids.get(String(t.node)) } : t);
-    for (const n of res.created ?? []) {
-      if (n.type === HINT) n.properties.targets = (n.properties.targets ?? []).map(fix);
-      else if (n.type === ARROW) {
-        n.properties.from = fix(n.properties.from);
-        n.properties.to = fix(n.properties.to);
-      }
-    }
-    return res;
-  };
-}
-
 // ── registration ─────────────────────────────────────────────────────────────
 
 const DESCRIPTIONS = {
@@ -324,7 +315,6 @@ app.registerExtension({
   },
   setup() {
     installOverlay();
-    remapPastedTargets();
     // Vue nodes never call onDblClick: open the editor from the (invisible) card.
     document.addEventListener("dblclick", (e) => {
       if (!window.LiteGraph.vueNodesMode) return;
@@ -334,7 +324,7 @@ app.registerExtension({
       e.stopPropagation();
       openEditor(node);
     }, true);
-    console.log("[NKD Notes] rev 1");
+    console.log("[NKD Notes] rev 2");
   },
   afterConfigureGraph() {
     requestRender();

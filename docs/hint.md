@@ -39,7 +39,7 @@ a tutorial inside the workflow itself, right where the reader needs it.
 
 ## Copying
 
-Copy a hint together with the node it points at and the copy points at the new node. A hint
+Copy a hint together with the node or group it points at and the copy points at the new one. A hint
 lives in one graph: inside a subgraph it points at nodes of that subgraph.
 
 ---
