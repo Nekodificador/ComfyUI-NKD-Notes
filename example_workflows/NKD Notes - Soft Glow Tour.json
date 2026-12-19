@@ -1,0 +1,525 @@
+{
+  "revision": 0,
+  "last_node_id": 12,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "NKDGuide",
+      "pos": [
+        -300,
+        260
+      ],
+      "size": [
+        240,
+        130
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "autoStart": true
+      },
+      "inputs": [],
+      "outputs": [],
+      "title": "Soft glow"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        260
+      ],
+      "size": [
+        270,
+        340
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1,
+            2
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "example.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "ImageBlur",
+      "pos": [
+        420,
+        300
+      ],
+      "size": [
+        270,
+        110
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ImageBlur"
+      },
+      "inputs": [
+        {
+          "localized_name": "image or mask",
+          "name": "image",
+          "type": "IMAGE,MASK",
+          "link": 1
+        },
+        {
+          "localized_name": "blur_radius",
+          "name": "blur_radius",
+          "type": "INT",
+          "widget": {
+            "name": "blur_radius"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sigma",
+          "name": "sigma",
+          "type": "FLOAT",
+          "widget": {
+            "name": "sigma"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "blurred",
+          "name": "blurred",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "widgets_values": [
+        16,
+        6
+      ],
+      "widgets_values_named": {
+        "blur_radius": 16,
+        "sigma": 6
+      }
+    },
+    {
+      "id": 4,
+      "type": "ImageBlend",
+      "pos": [
+        800,
+        300
+      ],
+      "size": [
+        270,
+        130
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ImageBlend"
+      },
+      "inputs": [
+        {
+          "localized_name": "image1",
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "localized_name": "image2",
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "localized_name": "blend_factor",
+          "name": "blend_factor",
+          "type": "FLOAT",
+          "widget": {
+            "name": "blend_factor"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "blend_mode",
+          "name": "blend_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "blend_mode"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "widgets_values": [
+        0.5,
+        "screen"
+      ],
+      "widgets_values_named": {
+        "blend_factor": 0.5,
+        "blend_mode": "screen"
+      }
+    },
+    {
+      "id": 5,
+      "type": "PreviewImage",
+      "pos": [
+        1200,
+        260
+      ],
+      "size": [
+        320,
+        340
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "NKDZone",
+      "pos": [
+        380,
+        190
+      ],
+      "size": [
+        730,
+        270
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "label": "Glow",
+        "color": "#4ab4ff"
+      },
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": 7,
+      "type": "NKDArrow",
+      "pos": [
+        820,
+        110
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "from": {
+          "node": "2",
+          "widget": null
+        },
+        "to": {
+          "node": "4",
+          "widget": null
+        },
+        "label": "The sharp original",
+        "color": "#ffd166"
+      },
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": 8,
+      "type": "NKDHint",
+      "pos": [
+        -20,
+        190
+      ],
+      "size": [
+        28,
+        28
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "text": "# Pick a photo\n\nLoad the image you want to work on. Photos with bright areas, like windows or lamps, show the glow best.\n\nThis note is a 😺NKD Hint. It opens when you hover its badge and points at the node it explains.",
+        "targets": [
+          {
+            "node": "2",
+            "widget": null
+          }
+        ],
+        "style": "info",
+        "step": 1,
+        "pinned": false,
+        "width": 400,
+        "min": "",
+        "max": "",
+        "texts": {
+          "es": "# Elige una foto\n\nCarga la imagen sobre la que quieres trabajar. Las fotos con zonas claras, como ventanas o lámparas, son donde mejor se ve el brillo.\n\nEsta nota es un 😺NKD Hint. Se abre al pasar el ratón por su chapa y señala el nodo que explica."
+        }
+      },
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": 9,
+      "type": "NKDHint",
+      "pos": [
+        400,
+        235
+      ],
+      "size": [
+        28,
+        28
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "text": "# How far the glow spreads\n\nRaise `blur_radius` and `sigma` for a wide, dreamy glow. Lower them to keep it close to the lights.\n\nTry one: [Tight](set:8) [Medium](set:16) [Wide](set:24)\n\nA hint can point at single widgets. The outline is green while the value is in the recommended range, and the buttons above change it for you.",
+        "targets": [
+          {
+            "node": "3",
+            "widget": "blur_radius"
+          },
+          {
+            "node": "3",
+            "widget": "sigma"
+          }
+        ],
+        "style": "tip",
+        "step": 2,
+        "pinned": false,
+        "width": 400,
+        "min": 8,
+        "max": 24,
+        "texts": {
+          "es": "# Cuánto se extiende el brillo\n\nSube `blur_radius` y `sigma` para un brillo amplio y suave. Bájalos para que se quede cerca de las luces.\n\nPrueba uno: [Corto](set:8) [Medio](set:16) [Amplio](set:24)\n\nUn hint puede señalar widgets sueltos. El contorno se ve verde mientras el valor está en el rango recomendado, y los botones de arriba lo cambian por ti."
+        }
+      },
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": 10,
+      "type": "NKDHint",
+      "pos": [
+        780,
+        235
+      ],
+      "size": [
+        28,
+        28
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "text": "# How strong it is\n\n`blend_factor` sets how much glow goes over the photo. At 0 you get the original back.\n\n- **screen** only adds light\n- **soft_light** also adds contrast\n\nThe dashed frame is a 😺NKD Zone and the yellow curve is a 😺NKD Arrow. Drag the arrow's dot to bend it.",
+        "targets": [
+          {
+            "node": "4",
+            "widget": "blend_factor"
+          },
+          {
+            "node": "4",
+            "widget": "blend_mode"
+          }
+        ],
+        "style": "tip",
+        "step": 3,
+        "pinned": false,
+        "width": 400,
+        "min": 0.3,
+        "max": 0.7,
+        "texts": {
+          "es": "# Cuánta fuerza tiene\n\n`blend_factor` decide cuánto brillo se pone sobre la foto. A 0 recuperas la original.\n\n- **screen** solo añade luz\n- **soft_light** también añade contraste\n\nEl marco discontinuo es una 😺NKD Zone y la curva amarilla es una 😺NKD Arrow. Arrastra el punto de la flecha para curvarla."
+        }
+      },
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": 11,
+      "type": "NKDHint",
+      "pos": [
+        1180,
+        190
+      ],
+      "size": [
+        28,
+        28
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "text": "# Run it\n\nPress **Run** and compare the result with your photo.\n\nWant a tour like this in your own workflow? Give your hints a *Tour step* and add a 😺NKD Guide.",
+        "targets": [
+          {
+            "node": "5",
+            "widget": null
+          }
+        ],
+        "style": "info",
+        "step": 4,
+        "pinned": false,
+        "width": 400,
+        "min": "",
+        "max": "",
+        "texts": {
+          "es": "# Ejecútalo\n\nPulsa **Run** y compara el resultado con tu foto.\n\n¿Quieres un tour como este en tu workflow? Pon un *Tour step* a tus hints y añade un 😺NKD Guide."
+        }
+      },
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": 12,
+      "type": "NKDHint",
+      "pos": [
+        1490,
+        190
+      ],
+      "size": [
+        28,
+        28
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "properties": {
+        "text": "# This is only a preview\n\nPreview images are deleted when ComfyUI restarts. Use a **Save Image** node to keep one.\n\nHints without a tour step, like this one, stay out of the tour and still show on hover.",
+        "targets": [
+          {
+            "node": "5",
+            "widget": null
+          }
+        ],
+        "style": "warn",
+        "step": 0,
+        "pinned": false,
+        "width": 400,
+        "min": "",
+        "max": "",
+        "texts": {
+          "es": "# Esto es solo una vista previa\n\nLas imágenes de Preview se borran al reiniciar ComfyUI. Usa un nodo **Save Image** para quedarte con una.\n\nLos hints sin paso de tour, como este, no salen en el tour pero se ven igual al pasar el ratón."
+        }
+      },
+      "inputs": [],
+      "outputs": []
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      1,
+      "IMAGE"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6,
+      "offset": [
+        370,
+        60
+      ]
+    }
+  },
+  "version": 0.4
+}
